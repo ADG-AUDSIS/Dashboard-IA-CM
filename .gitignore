@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+*.db-journal
+*.xlsx
+.idea/workspace.xml
+
+# Apps Script: dependências, projetos montados e configuração local (IDs da planilha e dos projetos)
+apps-script/node_modules/
+apps-script/dist/
+apps-script/config.json
+.clasprc.json

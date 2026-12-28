@@ -1,0 +1,15 @@
+{
+  "name": "iacm-cgm-rio-apps-script",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "build": "node build.mjs",
+    "push": "node build.mjs --push",
+    "deploy": "node build.mjs --push --deploy"
+  },
+  "devDependencies": {
+    "@google/clasp": "2.4.2",
+    "esbuild": "0.25.0"
+  }
+}

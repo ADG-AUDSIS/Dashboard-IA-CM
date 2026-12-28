@@ -1,0 +1,161 @@
+/* ---------------------------------------------------------------- painel público */
+:root {
+    --kpa-verde: #a9dba0;
+    --kpa-amarelo: #fbe08a;
+    --kpa-vermelho: #f4a09b;
+    --kpa-azul: #d3e7f8;
+}
+
+.cabecalho-painel {
+    background: var(--cor-primaria);
+    color: #fff;
+}
+/* width/height no HTML só reservam a proporção; a altura real vem daqui */
+.cabecalho-painel .logo { display: block; flex: 0 0 auto; }
+.cabecalho-painel .logo img { display: block; height: 52px; width: auto; }
+.cabecalho-painel .titulo { font-size: clamp(1.1rem, 2.2vw, 1.8rem); font-weight: 700; text-transform: uppercase; }
+.cabecalho-painel .atualizacao { font-size: .9rem; }
+.cabecalho-painel .atualizacao strong { font-size: 1.15rem; }
+
+/* Celular: logo vertical com o título centralizado ao lado; a data de atualização vai para baixo, à direita,
+   em letra menor */
+@media (max-width: 767.98px) {
+    .cabecalho-painel .logo img { height: 72px; }
+    .cabecalho-painel .titulo { flex: 1; min-width: 0; font-size: 1rem; }
+    .cabecalho-painel .atualizacao { flex-basis: 100%; font-size: .75rem; }
+    .cabecalho-painel .atualizacao span { display: inline !important; margin-right: .25rem; }
+    .cabecalho-painel .atualizacao strong { font-size: .85rem; }
+}
+
+/* Coluna da esquerda com largura fixa em telas grandes; a da direita (matriz) fica com o resto */
+@media (min-width: 992px) {
+    .coluna-lateral { width: 290px; }
+}
+
+.cartao-painel { border-color: #dde5ef; box-shadow: 0 1px 3px rgba(0, 74, 128, .06); }
+.titulo-cartao {
+    font-size: .95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--cor-primaria);
+}
+
+/* ---------------------------------------------------------------- texto "Sobre o IA-CM" */
+.texto-sobre p { text-align: justify; line-height: 1.6; }
+
+/* ---------------------------------------------------------------- indicadores */
+.cartao-indicador .card-body { padding: .6rem .9rem; }
+.cartao-indicador .titulo-cartao { font-size: .8rem; }
+.icone-indicador {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 1.2rem;
+}
+.nome-indicador { font-weight: 600; line-height: 1.25; color: var(--cor-primaria-escura); }
+
+/* ---------------------------------------------------------------- meta x realizado */
+.tabela-meta { font-size: .85rem; }
+.tabela-meta thead th { text-transform: none; letter-spacing: 0; font-size: .8rem; }
+.tabela-meta .atingida { color: #198754; font-weight: 600; }
+.tabela-meta .abaixo { color: #b02a37; font-weight: 600; }
+
+/* ---------------------------------------------------------------- gráficos de rosca */
+.cartao-rosca { cursor: pointer; transition: box-shadow .15s, border-color .15s; }
+.cartao-rosca:hover, .cartao-rosca:focus-visible {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 .25rem .75rem rgba(0, 74, 128, .15);
+    outline: none;
+}
+/* Rosca estreita com a legenda ao lado, na mesma altura de antes (o card não cresce) */
+.cartao-rosca .card-body { padding-left: .5rem; padding-right: .5rem; }
+.rosca-com-legenda { display: flex; align-items: center; gap: .25rem; height: 190px; }
+/* Coluna do gráfico: a rosca e, centralizado embaixo dela, o "Clique para ver todos" */
+/* min-width: 0 — sem isso a coluna não fica menor que o canvas, que nasce com 300px (padrão do navegador) */
+.rosca-coluna { flex: 0 0 200px; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+.rosca { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.rosca canvas { max-width: 100%; }
+.dica-rosca { font-size: .7rem; line-height: 1.2; text-align: center; margin-top: .25rem; }
+.legenda-rosca { flex: 1; min-width: 0; font-size: .85rem; }
+.legenda-rosca li { display: flex; align-items: center; gap: .35rem; padding: .1rem 0; line-height: 1.25; }
+.legenda-rosca .cor { flex: 0 0 10px; height: 10px; border-radius: 2px; }
+/* Nome longo termina em "…"; o completo aparece ao passar o mouse */
+.legenda-rosca .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legenda-rosca .pct { flex: 0 0 auto; font-weight: 600; color: var(--cor-primaria); }
+/* Tabela da janela: cabeçalho na cor do painel, linhas alternadas e total destacado */
+.tabela-rosca { font-size: .85rem; }
+.tabela-rosca thead th {
+    background: var(--cor-primaria);
+    color: #fff;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .85rem;
+}
+.tabela-rosca tbody tr:nth-child(even) > td { background: #f1f6fb; }
+.tabela-rosca tbody tr:hover > td { background: #dfeaf6; }
+.tabela-rosca tfoot td {
+    background: var(--kpa-azul);
+    color: var(--cor-primaria-escura);
+    border-top: 2px solid var(--cor-primaria);
+}
+
+/* ---------------------------------------------------------------- situação das KPAs */
+.kpa-institucionalizado { background: var(--kpa-verde); }
+.kpa-nao_institucionalizado { background: var(--kpa-amarelo); }
+.kpa-nao_existe { background: var(--kpa-vermelho); }
+.kpa-nao_avaliado { background: var(--kpa-azul); }
+
+.legenda { font-size: .85rem; }
+.legenda li { display: flex; align-items: center; gap: .4rem; }
+.legenda span { width: 16px; height: 16px; border-radius: 3px; display: inline-block; }
+
+/* ---------------------------------------------------------------- matriz */
+/* Grid em vez do layout de tabela: as células de uma linha ficam com a mesma altura e o conteúdo estica
+   até o fim dela igual no Chrome e no Firefox (altura em % dentro de <td> cada navegador resolve de um
+   jeito). --colunas (quantidade de elementos) vem do painel.js; colspan não vale no grid, por isso o
+   grid-column nas células que ocupam a linha toda */
+.matriz {
+    display: grid;
+    grid-template-columns: 150px repeat(var(--colunas, 1), minmax(0, 1fr));
+    gap: 2px;
+    min-width: 900px;
+}
+.matriz thead, .matriz tbody, .matriz tr { display: contents; }
+.matriz > :not(caption) > * > * { padding: 0; border: 0; }
+.matriz td:only-child { grid-column: 1 / -1; }
+.matriz thead th {
+    background: var(--cor-primaria);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: .6rem .5rem;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: .85rem;
+}
+.matriz tbody th {
+    background: var(--kpa-azul);
+    color: var(--cor-primaria-escura);
+    font-weight: 700;
+    padding: .6rem .75rem;
+    display: flex;
+    align-items: center;
+}
+.matriz tbody td { display: flex; flex-direction: column; }
+.matriz .kpas { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.matriz .kpa { flex: 1 0 auto; padding: .5rem .6rem; font-size: .8rem; line-height: 1.3; }
+.matriz .kpa strong { display: block; color: var(--cor-primaria-escura); }
+/* E e I no pé da célula (margin-top: auto empurra para baixo), E à esquerda e I à direita */
+.matriz .kpa { display: flex; flex-direction: column; }
+.matriz .kpa .percentuais { margin-top: auto; padding-top: .3rem; display: flex; justify-content: space-between;
+    gap: .5rem; font-size: .75rem; font-weight: 600; color: var(--cor-primaria-escura); }
+.matriz .kpa .percentuais abbr { text-decoration: none; cursor: help; }
+/* Sempre verde: o nível inicial conta como alcançado. O seletor mais específico vence o fundo que o
+   Bootstrap aplica às células da tabela */
+.matriz tbody td.nivel-inicial { grid-column: 2 / -1; background: var(--kpa-verde); padding: .6rem .75rem; font-size: .8rem; line-height: 1.4; }

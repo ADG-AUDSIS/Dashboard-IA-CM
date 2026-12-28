@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IA-CM Auditoria Interna CGM Rio</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/comum.css">
+    <link rel="stylesheet" href="/css/publico.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<header class="cabecalho-painel">
+    <div class="container-fluid px-3 px-lg-4 py-3 d-flex flex-wrap align-items-center gap-3">
+        <!-- No celular (até 767px) o navegador usa o logo vertical; nas telas maiores, o horizontal -->
+        <picture class="logo">
+            <source media="(max-width: 767.98px)" srcset="/img/logoVertical.png" width="712" height="911">
+            <img src="/img/logo.png" alt="Prefeitura do Rio" width="1139" height="462">
+        </picture>
+        <h1 class="titulo flex-grow-1 text-center mb-0">IA-CM – Modelo de Capacidade de Auditoria Interna</h1>
+        <div class="atualizacao text-end">
+            <span class="d-block">Dados atualizados em:</span>
+            <strong id="data-atualizacao">—</strong>
+        </div>
+    </div>
+</header>
+
+<main class="container-fluid px-3 px-lg-4 my-4 flex-grow-1">
+    <div id="mensagem" class="d-none"></div>
+    <div class="row g-3">
+        <aside class="col-lg-auto coluna-lateral d-flex flex-column gap-3">
+            <div class="card cartao-painel">
+                <div class="card-body">
+                    <label for="ano" class="titulo-cartao d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-calendar3 fs-4"></i>Ano
+                    </label>
+                    <select id="ano" class="form-select" disabled>
+                        <option>Carregando...</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card cartao-painel cartao-indicador">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="icone-indicador bg-primary"><i class="bi bi-bar-chart-fill"></i></span>
+                    <div>
+                        <h2 class="titulo-cartao mb-1">Nível atual</h2>
+                        <div class="nome-indicador" id="atual-nome">—</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card cartao-painel cartao-indicador" id="cartao-implementacao">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <span class="icone-indicador bg-info"><i class="bi bi-graph-up-arrow"></i></span>
+                    <div>
+                        <h2 class="titulo-cartao mb-1">Nível em implementação</h2>
+                        <div class="nome-indicador" id="implementacao-nome">—</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card cartao-painel">
+                <div class="card-body">
+                    <h2 class="titulo-cartao d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle-fill fs-4"></i>Sobre o IA-CM
+                    </h2>
+                    <p class="text-body-secondary">
+                        Modelo do Instituto dos Auditores Internos (IIA), que avalia a capacidade da
+                        Auditoria Interna em 5 níveis de maturidade.
+                    </p>
+                    <button type="button" class="btn btn-primary w-100 fw-semibold small"
+                            data-bs-toggle="modal" data-bs-target="#modal-sobre" aria-haspopup="dialog">
+                        O que é o IA-CM?
+                    </button>
+                </div>
+            </div>
+            <div class="card cartao-painel">
+                <div class="card-body">
+                    <h2 class="titulo-cartao d-flex align-items-center gap-2">
+                        <i class="bi bi-book fs-4"></i>Instrumentos Referenciais
+                    </h2>
+                    <p class="text-body-secondary">
+                        Conheça nossos manuais, normas, planos e demais instrumentos que orientam a atuação da CGM-Rio.
+                    </p>
+                    <a class="btn btn-primary w-100 fw-semibold text-uppercase small"
+                       href="https://controladoria.prefeitura.rio/instrumentos-referenciais/" target="_blank" rel="noopener">
+                        Acessar instrumentos referenciais
+                        <span class="visually-hidden">(abre em nova aba)</span>
+                    </a>
+                </div>
+            </div>
+            <!-- Meta x realizado do nível em implementação, do ano atual até o último ano com meta -->
+            <div class="card cartao-painel cartao-meta">
+                <div class="card-body">
+                    <h2 class="titulo-cartao d-flex align-items-center gap-2 mb-2" id="titulo-meta-existencia">
+                        <i class="bi bi-graph-up fs-5"></i>Evolução – Existência
+                    </h2>
+                    <table class="table table-sm align-middle tabela-meta mb-0" aria-labelledby="titulo-meta-existencia">
+                        <thead><tr><th>Ano</th><th>Nível</th><th class="text-end">Meta</th><th class="text-end">Realizado</th></tr></thead>
+                        <tbody id="metas-existencia"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card cartao-painel cartao-meta">
+                <div class="card-body">
+                    <h2 class="titulo-cartao d-flex align-items-center gap-2 mb-2" id="titulo-meta-institucionalizacao">
+                        <i class="bi bi-graph-up fs-5"></i>Evolução – Institucionalização
+                    </h2>
+                    <table class="table table-sm align-middle tabela-meta mb-0" aria-labelledby="titulo-meta-institucionalizacao">
+                        <thead><tr><th>Ano</th><th>Nível</th><th class="text-end">Meta</th><th class="text-end">Realizado</th></tr></thead>
+                        <tbody id="metas-institucionalizacao"></tbody>
+                    </table>
+                </div>
+            </div>
+        </aside>
+
+        <section class="col-lg d-flex flex-column gap-3" style="min-width: 0">
+            <div class="card cartao-painel">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h2 class="titulo-cartao mb-0">Matriz IA-CM</h2>
+                        <ul class="legenda list-unstyled d-flex flex-wrap gap-3 mb-0">
+                            <li><span class="kpa-institucionalizado"></span>Institucionalizado</li>
+                            <li><span class="kpa-nao_institucionalizado"></span>Não institucionalizado</li>
+                            <li><span class="kpa-nao_existe"></span>Não existe</li>
+                            <li><span class="kpa-nao_avaliado"></span>Não avaliado</li>
+                            <li class="ms-lg-2"><strong>E</strong>: existência · <strong>I</strong>: institucionalização</li>
+                        </ul>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table matriz mb-0">
+                            <thead><tr id="matriz-cabecalho"><th><span class="visually-hidden">Nível</span></th></tr></thead>
+                            <tbody id="matriz-corpo">
+                            <tr><td class="text-center text-body-secondary py-4">Carregando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clicar no card abre a janela com o gráfico completo -->
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card cartao-painel cartao-rosca h-100" id="cartao-papeis" role="button" tabindex="0"
+                         aria-haspopup="dialog" aria-label="Papéis de Trabalho: ver todos">
+                        <div class="card-body">
+                            <h2 class="titulo-cartao d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-file-earmark-text fs-5"></i>Papéis de Trabalho
+                            </h2>
+                            <div class="rosca-com-legenda">
+                                <div class="rosca-coluna">
+                                    <div class="rosca">
+                                        <canvas id="grafico-papeis" aria-label="Papéis de trabalho mais associados"></canvas>
+                                    </div>
+                                    <div class="dica-rosca text-body-secondary">Clique para ver todos</div>
+                                </div>
+                                <ul class="legenda-rosca list-unstyled mb-0" id="legenda-papeis"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card cartao-painel cartao-rosca h-100" id="cartao-instrumentos" role="button" tabindex="0"
+                         aria-haspopup="dialog" aria-label="Instrumentos Referenciais: ver todos">
+                        <div class="card-body">
+                            <h2 class="titulo-cartao d-flex align-items-center gap-2 mb-2">
+                                <i class="bi bi-book fs-5"></i>Instrumentos Referenciais
+                            </h2>
+                            <div class="rosca-com-legenda">
+                                <div class="rosca-coluna">
+                                    <div class="rosca">
+                                        <canvas id="grafico-instrumentos" aria-label="Instrumentos referenciais mais associados"></canvas>
+                                    </div>
+                                    <div class="dica-rosca text-body-secondary">Clique para ver todos</div>
+                                </div>
+                                <ul class="legenda-rosca list-unstyled mb-0" id="legenda-instrumentos"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer class="text-center text-body-secondary small py-4">Controladoria Geral do Município do Rio de Janeiro</footer>
+
+<!-- Gráfico completo de papéis de trabalho ou instrumentos referenciais -->
+<!-- Texto completo do card "Sobre o IA-CM" -->
+<div class="modal fade" id="modal-sobre" tabindex="-1" aria-labelledby="modal-sobre-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="modal-sobre-titulo">
+                    <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>Sobre o IA-CM
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body texto-sobre">
+                <blockquote class="mb-3">
+                    <p>O Modelo de Capacidade de Auditoria Interna para o setor público (Internal Audit Capability Model for the Public Sector - IA-CM), desenvolvido em 2009 pelo Instituto dos Auditores Internos (IIA), com apoio do Banco Mundial, e atualizado posteriormente em 2017, é um framework internacionalmente reconhecido que identifica os fundamentos necessários para uma auditoria interna efetiva, de modo a atender às necessidades da administração da organização e às expectativas profissionais da função.</p>
+                    <p>É um modelo universal baseado em práticas líderes que podem ser aplicadas globalmente.</p>
+                    <p>O IA-CM constitui uma ferramenta estratégica, uma estrutura para autoavaliações e avaliações externas e um roteiro para a melhoria e o desenvolvimento ordenados da atividade de auditoria interna.</p>
+                    <p>O modelo está estruturado em uma matriz, denominada Matriz de 1 Página, contendo 5 níveis de maturidade, 6 elementos de auditoria e 41 macroprocessos (KPA - Key Process Areas) vinculados a esses níveis e elementos. Cada macroprocesso possui um objetivo específico e identifica as atividades essenciais que devem ser colocadas em prática e sustentadas.</p>
+                    <p>Para alcançar determinado nível de maturidade, é necessário que todos os macroprocessos correspondentes ao nível estejam implementados e institucionalizados, incorporados à cultura e às práticas da unidade de auditoria interna.</p>
+                    <p>O IA-CM é uma ferramenta estratégica recomendada pelo Conselho Nacional de Controle Interno (CONACI) aos seus membros, com o objetivo de fortalecer a atividade de auditoria interna governamental no Brasil, no contexto da parceria instituída em 2014 entre o CONACI e o Banco Mundial (World Bank).</p>
+                </blockquote>
+                <p class="small text-body-secondary mb-0">
+                    Fonte: Instituto dos Auditores Internos (IIA), com tradução e adaptação do texto de referência.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-rosca" tabindex="-1" aria-labelledby="modal-rosca-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title titulo-cartao fs-6" id="modal-rosca-titulo"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 tabela-rosca">
+                        <thead>
+                        <tr><th>Nome</th><th class="text-end">Quantidade</th><th class="text-end">%</th></tr>
+                        </thead>
+                        <tbody id="tabela-modal"></tbody>
+                        <tfoot>
+                        <tr class="fw-semibold">
+                            <td>Total</td><td class="text-end" id="total-modal">0</td><td class="text-end" id="total-modal-pct">0%</td>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script type="module" src="/js/publico/painel.js"></script>
+</body>
+</html>

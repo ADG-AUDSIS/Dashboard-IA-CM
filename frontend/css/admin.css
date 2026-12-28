@@ -1,0 +1,70 @@
+/* ---------------------------------------------------------------- menu lateral (área administrativa) */
+.menu-lateral .nav-link {
+    color: var(--bs-body-color);
+    border-radius: var(--bs-border-radius);
+    padding: .6rem .9rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+.menu-lateral .nav-link:hover { background: #eef2f7; }
+.menu-lateral .nav-link.active { background: var(--cor-primaria); color: #fff; }
+
+@media (min-width: 992px) {
+    .menu-lateral {
+        width: var(--largura-menu);
+        min-height: calc(100vh - 56px);
+        position: sticky;
+        top: 0;
+        border-right: 1px solid var(--bs-border-color);
+        background: #fff;
+    }
+}
+
+/* ---------------------------------------------------------------- escolha do perfil */
+.cartao-perfil {
+    border: 1px solid var(--bs-border-color);
+    color: inherit;
+    text-align: inherit;
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.cartao-perfil:hover,
+.cartao-perfil:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--cor-primaria);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .12) !important;
+}
+.icone-perfil { font-size: 2.75rem; color: var(--cor-primaria); }
+
+/* ---------------------------------------------------------------- tela Avaliação (perfil Auditoria) */
+.avaliar-rodape { bottom: 1rem; }
+/* Janela de instrumentos e papéis: cada coluna com cabeçalho na sua cor */
+.grupo-vinculos {
+    --cor-grupo: var(--cor-primaria);
+    --fundo-grupo: #e7f0f9;
+    height: 100%;
+    border: 1px solid var(--bs-border-color);
+    border-top: 4px solid var(--cor-grupo);
+    border-radius: var(--bs-border-radius);
+    overflow: hidden;
+}
+.grupo-papeis { --cor-grupo: #198754; --fundo-grupo: #e8f5ee; }
+.grupo-vinculos legend {
+    float: none;
+    width: 100%;
+    margin: 0;
+    padding: .6rem .9rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cor-grupo);
+    background: var(--fundo-grupo);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.lista-vinculos { padding: .5rem .9rem; }
+.lista-vinculos .form-check { padding-top: .2rem; padding-bottom: .2rem; }
+/* Item inativo ainda associado: ícone de alerta e selo "Inativo" em âmbar */
+.vinculo-inativo .bi-exclamation-triangle-fill { color: #b07800; }
+.vinculo-inativo .selo-inativo { background: #e0a100; color: #3d2a00; font-weight: 600; }
+
+/* ---------------------------------------------------------------- avisos (toasts) */
+.avisos { top: 56px; z-index: 1090; }  /* abaixo da barra superior e acima do rodapé fixo da Avaliação */

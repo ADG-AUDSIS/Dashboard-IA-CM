@@ -1,0 +1,13 @@
+{
+  "planilhaId": "ID da planilha (trecho entre /d/ e /edit no endereço dela)",
+  "projetos": {
+    "publico": {
+      "scriptId": "ID do projeto Apps Script do painel público (Configurações do projeto > IDs)",
+      "deploymentId": "ID da implantação de app da Web (Implantar > Gerenciar implantações); opcional"
+    },
+    "admin": {
+      "scriptId": "ID do projeto Apps Script da área administrativa",
+      "deploymentId": "ID da implantação de app da Web; opcional"
+    }
+  }
+}

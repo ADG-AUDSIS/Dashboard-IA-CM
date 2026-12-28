@@ -1,0 +1,69 @@
+/* Ajustes sobre o Bootstrap 5, usados por todas as páginas */
+:root {
+    --cor-primaria: #004a80;
+    --cor-primaria-escura: #004a80;
+    --bs-primary: var(--cor-primaria);
+    --bs-primary-rgb: 0, 74, 128;
+    --bs-link-color: var(--cor-primaria);
+    --bs-link-hover-color: var(--cor-primaria-escura);
+    --largura-menu: 240px;
+}
+
+body { background: #f4f6f9; }
+
+.btn-primary {
+    --bs-btn-bg: var(--cor-primaria);
+    --bs-btn-border-color: var(--cor-primaria);
+    --bs-btn-hover-bg: var(--cor-primaria-escura);
+    --bs-btn-hover-border-color: var(--cor-primaria-escura);
+    --bs-btn-active-bg: var(--cor-primaria-escura);
+    --bs-btn-active-border-color: var(--cor-primaria-escura);
+    --bs-btn-disabled-bg: var(--cor-primaria);
+    --bs-btn-disabled-border-color: var(--cor-primaria);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--cor-primaria);
+    --bs-btn-border-color: var(--cor-primaria);
+    --bs-btn-hover-bg: var(--cor-primaria);
+    --bs-btn-hover-border-color: var(--cor-primaria);
+    --bs-btn-active-bg: var(--cor-primaria-escura);
+}
+
+/* ---------------------------------------------------------------- cabeçalho */
+.navbar-topo { background: var(--cor-primaria); }
+.navbar-topo .navbar-brand small { display: block; font-size: .75rem; opacity: .8; font-weight: 400; }
+/* Logo com 36px: cabe na altura padrão da barra (56px), da qual dependem o menu lateral e os avisos */
+.navbar-topo .logo-topo { height: 36px; width: auto; }
+.navbar-topo .separador-topo { align-self: stretch; border-left: 1px solid rgba(255, 255, 255, .4); margin: 0 .75rem; }
+
+/* ---------------------------------------------------------------- carregando (js/comum/api.js) */
+/* Acima das janelas (modal) e dos avisos, para cobrir também o "Salvar" de dentro de uma janela */
+.carregando {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    background: rgba(255, 255, 255, .6);
+    color: var(--cor-primaria);
+    font-weight: 600;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .15s, visibility .15s;
+}
+.carregando.visivel { opacity: 1; visibility: visible; }
+.carregando .spinner-border { width: 3rem; height: 3rem; border-width: .3rem; }
+
+/* ---------------------------------------------------------------- tabelas */
+.table thead th {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--bs-secondary-color);
+    font-weight: 600;
+}
+td.acoes { white-space: nowrap; text-align: end; }
+td.acoes .btn + .btn { margin-left: .35rem; }

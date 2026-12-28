@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administração - IA-CM</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/css/comum.css">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<nav class="navbar navbar-dark navbar-topo sticky-top">
+    <div class="container-fluid">
+        <div class="d-flex align-items-center">
+            <button class="btn btn-link text-white d-lg-none me-2 p-0 fs-4" type="button" id="botao-menu"
+                    data-bs-toggle="offcanvas" data-bs-target="#menu-lateral" aria-controls="menu-lateral"
+                    aria-label="Abrir menu">
+                <i class="bi bi-list"></i>
+            </button>
+            <img class="logo-topo" src="/img/logo.png" alt="Prefeitura do Rio" width="1139" height="462">
+            <span class="separador-topo" aria-hidden="true"></span>
+            <span class="navbar-brand">IA-CM <small>Área administrativa</small></span>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                <i class="bi bi-person-circle me-1"></i><span id="usuario-nome"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-item-text small text-body-secondary" id="usuario-email"></span></li>
+                <li><span class="dropdown-item-text small text-body-secondary">Perfil: <span id="usuario-perfil"></span></span></li>
+                <!-- Só para quem tem mais de um perfil -->
+                <li class="d-none" id="trocar-perfil-item"><hr class="dropdown-divider"></li>
+                <li class="d-none" id="trocar-perfil-botao">
+                    <button type="button" class="dropdown-item" id="trocar-perfil">
+                        <i class="bi bi-arrow-left-right me-2"></i>Trocar perfil
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Avisos de sucesso e erro (toasts do Bootstrap), logo abaixo da barra superior -->
+<div id="avisos" class="toast-container position-fixed end-0 p-3 avisos"></div>
+
+<!-- Escolha do perfil: aparece ao entrar quando o usuário tem mais de um perfil -->
+<main id="escolha-perfil" class="container py-5 d-none">
+    <h1 class="h4 text-center mb-1">Como você quer entrar?</h1>
+    <p class="text-center text-body-secondary mb-4">Você pode trocar de perfil depois, no menu do seu usuário.</p>
+    <div class="row g-4 justify-content-center">
+        <div class="col-12 col-sm-6 col-lg-4 d-none" data-perfil="1">
+            <button type="button" class="card cartao-perfil w-100 h-100 shadow-sm">
+                <span class="card-body text-center p-4">
+                    <i class="bi bi-gear icone-perfil" aria-hidden="true"></i>
+                    <span class="d-block h5 mt-3 mb-2">Administrador</span>
+                    <span class="d-block text-body-secondary">Ano de referência, instrumentos, papéis de trabalho e usuários</span>
+                </span>
+            </button>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-4 d-none" data-perfil="2">
+            <button type="button" class="card cartao-perfil w-100 h-100 shadow-sm">
+                <span class="card-body text-center p-4">
+                    <i class="bi bi-ui-checks icone-perfil" aria-hidden="true"></i>
+                    <span class="d-block h5 mt-3 mb-2">Auditoria</span>
+                    <span class="d-block text-body-secondary">Avaliação das atividades essenciais</span>
+                </span>
+            </button>
+        </div>
+    </div>
+</main>
+
+<div class="d-lg-flex" id="area-trabalho">
+    <!-- Menu lateral: fixo em telas grandes, painel deslizante em telas pequenas -->
+    <aside class="offcanvas-lg offcanvas-start menu-lateral" tabindex="-1" id="menu-lateral"
+           aria-labelledby="menu-lateral-titulo">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="menu-lateral-titulo">Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menu-lateral"
+                    aria-label="Fechar"></button>
+        </div>
+        <div class="offcanvas-body d-block p-3">
+            <!-- Itens e grupos começam escondidos: o menu.js mostra só o que o perfil pode usar, depois de confirmar a sessão -->
+            <div class="menu-grupo mb-3 d-none">
+                <nav class="nav flex-column gap-1">
+                    <a class="nav-link d-none" href="#avaliar" data-secao="avaliar"><i class="bi bi-ui-checks"></i>Avaliação</a>
+                </nav>
+            </div>
+            <div class="menu-grupo d-none">
+                <div class="text-uppercase text-body-secondary small fw-semibold px-2 mb-2">Cadastros</div>
+                <nav class="nav flex-column gap-1">
+                    <!-- Em ordem alfabética -->
+                    <a class="nav-link d-none" href="#anos" data-secao="anos"><i class="bi bi-calendar3"></i>Ano de referência</a>
+                    <a class="nav-link d-none" href="#instrumentos" data-secao="instrumentos"><i class="bi bi-book"></i>Instrumentos referenciais</a>
+                    <a class="nav-link d-none" href="#papeis" data-secao="papeis"><i class="bi bi-file-earmark-text"></i>Papéis de trabalho</a>
+                    <a class="nav-link d-none" href="#usuarios" data-secao="usuarios"><i class="bi bi-people"></i>Usuários</a>
+                </nav>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Conteúdo só é exibido depois de confirmar o usuário e o perfil -->
+    <main id="conteudo" class="flex-grow-1 p-3 p-lg-4 d-none" style="min-width: 0">
+
+        <!-- Exibido quando o perfil não tem acesso a nenhuma tela -->
+        <div id="sem-secoes" class="alert alert-info d-none">
+            Seu perfil não tem telas disponíveis na área administrativa no momento.
+        </div>
+
+        <section id="secao-avaliar" class="secao d-none">
+            <h2 class="h4 mb-3">Avaliação</h2>
+            <!-- Só aparece quando o ano atual ainda não está cadastrado -->
+            <div class="mb-3 d-none" id="avaliar-criar-ano-bloco">
+                <button type="button" id="avaliar-criar-ano" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i><span id="avaliar-criar-ano-texto"></span>
+                </button>
+            </div>
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-sm-4 col-md-3 col-xl-2">
+                            <label for="avaliar-ano" class="form-label">Ano</label>
+                            <select id="avaliar-ano" class="form-select"></select>
+                        </div>
+                        <div class="col-12 col-sm-8 col-md-5 col-xl-4">
+                            <label for="avaliar-nivel" class="form-label">Nível</label>
+                            <select id="avaliar-nivel" class="form-select"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Ano escolhido desativado pelo administrador -->
+            <div id="avaliar-inativo" class="alert alert-warning d-none">
+                <i class="bi bi-eye-slash me-1" aria-hidden="true"></i>Este ano está desativado e não aparece na área pública.
+            </div>
+            <div id="avaliar-vazio" class="alert alert-info d-none">
+                Não há níveis com KPAs para avaliar neste ano: verifique a estrutura do ano de referência.
+            </div>
+            <!-- Nível escolhido com algum nível anterior ainda não todo avaliado -->
+            <div id="avaliar-bloqueio" class="alert alert-warning d-none" role="alert"></div>
+            <!-- Um bloco por elemento e, dentro dele, uma tabela por KPA -->
+            <form id="form-avaliar" class="d-none">
+                <!-- Nível posterior já avaliado: este nível não aceita mais "Não avaliado" -->
+                <div id="avaliar-travado" class="alert alert-info d-none"></div>
+                <div id="avaliar-elementos"></div>
+                <div class="avaliar-rodape sticky-bottom bg-white border rounded shadow-sm p-2 d-flex flex-wrap gap-2 align-items-center">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Salvar</button>
+                    <span class="small ms-auto" id="avaliar-situacao" aria-live="polite"></span>
+                </div>
+            </form>
+        </section>
+
+        <section id="secao-anos" class="secao d-none">
+            <h2 class="h4 mb-3">Ano de referência</h2>
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-sm-4 col-md-3 col-xl-2">
+                            <label for="ano-selecionado" class="form-label">Ano</label>
+                            <select id="ano-selecionado" class="form-select"></select>
+                        </div>
+                        <div class="col-auto">
+                            <button type="button" id="ano-novo" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Novo ano</button>
+                            <button type="button" id="ano-ativo" class="btn btn-outline-secondary"><i class="bi bi-toggle-off me-1"></i><span>Desativar ano</span></button>
+                            <button type="button" id="ano-excluir" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i>Excluir ano</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Ano escolhido desativado -->
+            <div id="ano-inativo" class="alert alert-warning d-none">
+                <i class="bi bi-eye-slash me-1" aria-hidden="true"></i>Este ano está desativado e não aparece na área pública.
+            </div>
+            <div id="ano-vazio" class="alert alert-info d-none">
+                Nenhum ano de referência cadastrado. Use "Novo ano" para começar.
+            </div>
+            <!-- Estrutura do ano escolhido: uma aba para cada parte -->
+            <div id="ano-estrutura" class="d-none">
+                <ul class="nav nav-tabs mb-3" id="abas-ano" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="aba-niveis" data-bs-toggle="tab" data-bs-target="#painel-niveis"
+                                type="button" role="tab" aria-controls="painel-niveis" aria-selected="true">Níveis</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="aba-elementos" data-bs-toggle="tab" data-bs-target="#painel-elementos"
+                                type="button" role="tab" aria-controls="painel-elementos" aria-selected="false">Elementos</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="aba-kpas" data-bs-toggle="tab" data-bs-target="#painel-kpas"
+                                type="button" role="tab" aria-controls="painel-kpas" aria-selected="false">KPAs</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="aba-atividades" data-bs-toggle="tab" data-bs-target="#painel-atividades"
+                                type="button" role="tab" aria-controls="painel-atividades" aria-selected="false">Atividades essenciais</button>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="painel-niveis" role="tabpanel" aria-labelledby="aba-niveis" tabindex="0">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-body">
+                                <form id="form-nivel" class="row g-3 align-items-end">
+                                    <input type="hidden" id="nivel-id">
+                                    <div class="col-12 col-md">
+                                        <label for="nivel-nome" class="form-label">Nome</label>
+                                        <input type="text" id="nivel-nome" class="form-control" required maxlength="200">
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label for="nivel-meta-existencia" class="form-label">Meta existência (%)</label>
+                                        <input type="number" id="nivel-meta-existencia" class="form-control" min="0" max="100" step="0.1"
+                                               placeholder="Sem meta">
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label for="nivel-meta-institucionalizacao" class="form-label">Meta institucionalização (%)</label>
+                                        <input type="number" id="nivel-meta-institucionalizacao" class="form-control" min="0" max="100"
+                                               step="0.1" placeholder="Sem meta">
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label for="nivel-ordem" class="form-label">Ordem</label>
+                                        <input type="number" id="nivel-ordem" class="form-control" min="0" max="9999" step="1"
+                                               placeholder="No fim" aria-describedby="nivel-ordem-ajuda">
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="nivel-ativo" checked>
+                                            <label class="form-check-label" for="nivel-ativo">Ativo</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="submit" id="nivel-salvar" class="btn btn-primary">Adicionar</button>
+                                        <button type="button" id="nivel-cancelar" class="btn btn-outline-secondary d-none">Cancelar</button>
+                                    </div>
+                                </form>
+                                <div id="nivel-ordem-ajuda" class="form-text">
+                                    A ordem define a sequência de apresentação na área pública (menor primeiro).
+                                    Deixe em branco para colocar o nível no fim da lista.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card shadow-sm">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead><tr><th style="width:90px">Ordem</th><th>Nome</th><th class="text-end">Meta existência</th><th class="text-end">Meta institucionalização</th><th>Situação</th><th></th></tr></thead>
+                                    <tbody id="tabela-niveis"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="painel-elementos" role="tabpanel" aria-labelledby="aba-elementos" tabindex="0">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-body">
+                                <form id="form-elemento" class="row g-3 align-items-end">
+                                    <input type="hidden" id="elemento-id">
+                                    <div class="col-12 col-md">
+                                        <label for="elemento-nome" class="form-label">Nome</label>
+                                        <input type="text" id="elemento-nome" class="form-control" required maxlength="200">
+                                    </div>
+                                    <div class="col-6 col-md-2">
+                                        <label for="elemento-ordem" class="form-label">Ordem</label>
+                                        <input type="number" id="elemento-ordem" class="form-control" min="0" max="9999" step="1"
+                                               placeholder="No fim" aria-describedby="elemento-ordem-ajuda">
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="elemento-ativo" checked>
+                                            <label class="form-check-label" for="elemento-ativo">Ativo</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="submit" id="elemento-salvar" class="btn btn-primary">Adicionar</button>
+                                        <button type="button" id="elemento-cancelar" class="btn btn-outline-secondary d-none">Cancelar</button>
+                                    </div>
+                                </form>
+                                <div id="elemento-ordem-ajuda" class="form-text">
+                                    A ordem define a sequência de apresentação (menor primeiro).
+                                    Deixe em branco para colocar o elemento no fim da lista.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card shadow-sm">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead><tr><th style="width:90px">Ordem</th><th>Nome</th><th>Situação</th><th></th></tr></thead>
+                                    <tbody id="tabela-elementos"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="painel-kpas" role="tabpanel" aria-labelledby="aba-kpas" tabindex="0">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-body">
+                                <form id="form-kpa" class="row g-3 align-items-end">
+                                    <input type="hidden" id="kpa-id">
+                                    <div class="col-12 col-md-3">
+                                        <label for="kpa-nivel" class="form-label">Nível</label>
+                                        <select id="kpa-nivel" class="form-select" required></select>
+                                    </div>
+                                    <div class="col-12 col-md-3">
+                                        <label for="kpa-elemento" class="form-label">Elemento</label>
+                                        <select id="kpa-elemento" class="form-select" required></select>
+                                    </div>
+                                    <div class="col-6 col-md-2 col-xl-1">
+                                        <label for="kpa-numero" class="form-label">Número</label>
+                                        <input type="text" id="kpa-numero" class="form-control" required maxlength="20">
+                                    </div>
+                                    <div class="col-12 col-md">
+                                        <label for="kpa-nome" class="form-label">Nome</label>
+                                        <input type="text" id="kpa-nome" class="form-control" required maxlength="200">
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="kpa-ativo" checked>
+                                            <label class="form-check-label" for="kpa-ativo">Ativo</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="submit" id="kpa-salvar" class="btn btn-primary">Adicionar</button>
+                                        <button type="button" id="kpa-cancelar" class="btn btn-outline-secondary d-none">Cancelar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="card shadow-sm">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead><tr><th style="width:90px">Número</th><th>Nível</th><th>Elemento</th><th>Nome</th><th>Situação</th><th></th></tr></thead>
+                                    <tbody id="tabela-kpas"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="painel-atividades" role="tabpanel" aria-labelledby="aba-atividades" tabindex="0">
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-body">
+                                <form id="form-atividade" class="row g-3 align-items-end">
+                                    <input type="hidden" id="atividade-id">
+                                    <div class="col-12 col-lg-4">
+                                        <label for="atividade-kpa" class="form-label">KPA</label>
+                                        <select id="atividade-kpa" class="form-select" required></select>
+                                    </div>
+                                    <div class="col-12 col-lg">
+                                        <label for="atividade-nome" class="form-label">Atividade</label>
+                                        <textarea id="atividade-nome" class="form-control" rows="2" required maxlength="1000"></textarea>
+                                    </div>
+                                    <div class="col-auto">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" role="switch" id="atividade-ativo" checked>
+                                            <label class="form-check-label" for="atividade-ativo">Ativo</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button type="submit" id="atividade-salvar" class="btn btn-primary">Adicionar</button>
+                                        <button type="button" id="atividade-cancelar" class="btn btn-outline-secondary d-none">Cancelar</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2 align-items-end">
+                            <div class="col-12 col-md-5 col-lg-4">
+                                <label for="atividade-filtro-kpa" class="form-label small mb-1">Filtrar por KPA</label>
+                                <select id="atividade-filtro-kpa" class="form-select form-select-sm"></select>
+                            </div>
+                            <div class="col-12 col-md">
+                                <label for="atividade-busca" class="form-label small mb-1">Buscar</label>
+                                <input type="search" id="atividade-busca" class="form-control form-control-sm" placeholder="Texto da atividade">
+                            </div>
+                            <div class="col-auto small text-body-secondary pb-1" id="atividade-contagem" aria-live="polite"></div>
+                        </div>
+                        <div class="card shadow-sm">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead><tr><th style="width:90px">KPA</th><th>Atividade</th><th>Situação</th><th></th></tr></thead>
+                                    <tbody id="tabela-atividades"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-instrumentos" class="secao d-none">
+            <h2 class="h4 mb-3">Instrumentos referenciais</h2>
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <form id="form-instrumento" class="row g-3 align-items-end">
+                        <input type="hidden" id="instrumento-id">
+                        <div class="col-12 col-md">
+                            <label for="instrumento-nome" class="form-label">Nome</label>
+                            <input type="text" id="instrumento-nome" class="form-control" required maxlength="200">
+                        </div>
+                        <div class="col-auto">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="instrumento-ativo" checked>
+                                <label class="form-check-label" for="instrumento-ativo">Ativo</label>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" id="instrumento-salvar" class="btn btn-primary">Adicionar</button>
+                            <button type="button" id="instrumento-cancelar" class="btn btn-outline-secondary d-none">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Nome</th><th>Situação</th><th></th></tr></thead>
+                        <tbody id="tabela-instrumentos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-papeis" class="secao d-none">
+            <h2 class="h4 mb-3">Papéis de trabalho</h2>
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <form id="form-papel" class="row g-3 align-items-end">
+                        <input type="hidden" id="papel-id">
+                        <div class="col-12 col-md">
+                            <label for="papel-nome" class="form-label">Nome</label>
+                            <input type="text" id="papel-nome" class="form-control" required maxlength="200">
+                        </div>
+                        <div class="col-auto">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" role="switch" id="papel-ativo" checked>
+                                <label class="form-check-label" for="papel-ativo">Ativo</label>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" id="papel-salvar" class="btn btn-primary">Adicionar</button>
+                            <button type="button" id="papel-cancelar" class="btn btn-outline-secondary d-none">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th>Nome</th><th>Situação</th><th></th></tr></thead>
+                        <tbody id="tabela-papeis"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="secao-usuarios" class="secao d-none">
+            <h2 class="h4 mb-3">Usuários</h2>
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <form id="form-usuario" class="row g-3 align-items-end">
+                        <input type="hidden" id="usuario-id">
+                        <div class="col-12 col-md">
+                            <label for="usuario-nome-novo" class="form-label">Usuário</label>
+                            <input type="text" id="usuario-nome-novo" class="form-control" required maxlength="100">
+                        </div>
+                        <div class="col-12 col-md">
+                            <label for="usuario-email-novo" class="form-label">E-mail</label>
+                            <input type="email" id="usuario-email-novo" class="form-control" required maxlength="254">
+                        </div>
+                        <!-- Pode marcar os dois: quem tem mais de um perfil escolhe qual usar ao entrar -->
+                        <fieldset class="col-12 col-md-auto">
+                            <legend class="form-label fs-6 mb-2">Perfis</legend>
+                            <div class="d-flex gap-3 py-2">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" name="usuario-perfil" value="1" id="usuario-perfil-1">
+                                    <label class="form-check-label" for="usuario-perfil-1">Administrador</label>
+                                </div>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" name="usuario-perfil" value="2" id="usuario-perfil-2">
+                                    <label class="form-check-label" for="usuario-perfil-2">Auditoria</label>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary" id="usuario-salvar">Adicionar</button>
+                            <button type="button" class="btn btn-outline-secondary d-none" id="usuario-cancelar">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="card shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead><tr><th style="width:80px">ID</th><th>Usuário</th><th>E-mail</th><th>Perfis</th><th>Cadastro</th><th>Último acesso</th><th></th></tr></thead>
+                        <tbody id="tabela-usuarios"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Avaliação: instrumentos referenciais e papéis de trabalho associados a uma atividade -->
+<div class="modal fade" id="modal-vinculos" tabindex="-1" aria-labelledby="modal-vinculos-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modal-vinculos-titulo">Instrumentos e papéis de trabalho</h5>
+                    <div class="small text-body-secondary" id="modal-vinculos-atividade"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <fieldset class="grupo-vinculos grupo-instrumentos">
+                            <legend><i class="bi bi-book me-2"></i>Instrumentos referenciais</legend>
+                            <div id="modal-vinculos-instrumentos" class="lista-vinculos"></div>
+                        </fieldset>
+                    </div>
+                    <div class="col-md-6">
+                        <fieldset class="grupo-vinculos grupo-papeis">
+                            <legend><i class="bi bi-file-earmark-text me-2"></i>Papéis de trabalho</legend>
+                            <div id="modal-vinculos-papeis" class="lista-vinculos"></div>
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="modal-vinculos-ok">Aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Novo ano de referência, com a estrutura copiada de um ano existente -->
+<div class="modal fade" id="modal-ano" tabindex="-1" aria-labelledby="modal-ano-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="form-ano">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-ano-titulo">Novo ano de referência</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="ano-novo-ano" class="form-label">Ano</label>
+                    <input type="number" id="ano-novo-ano" class="form-control" required min="2000" max="2100" step="1">
+                </div>
+                <div>
+                    <label for="ano-novo-copiar" class="form-label">Copiar a estrutura de</label>
+                    <select id="ano-novo-copiar" class="form-select" aria-describedby="ano-novo-copiar-ajuda"></select>
+                    <div id="ano-novo-copiar-ajuda" class="form-text">
+                        Copia níveis, elementos, KPAs e atividades essenciais. As metas dos níveis e as avaliações não são copiadas.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Criar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Confirmação de exclusão -->
+<div class="modal fade" id="modal-confirmar" tabindex="-1" aria-labelledby="modal-confirmar-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-confirmar-titulo">Confirmar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body" id="modal-confirmar-texto"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="modal-confirmar-ok">Excluir</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="/js/admin/main.js"></script>
+</body>
+</html>
