@@ -1,4 +1,4 @@
-# iacmCgmRio — IA-CM Auditoria Interna CGM Rio
+# Dashboard-IA-CM | iacmCgmRio | Auditoria Geral | CGM-Rio
 
 Sistema no ecossistema Google: banco de dados no Google Sheets, backend no Google Apps Script e frontend em
 HTML/CSS/JavaScript com Bootstrap 5 e Chart.js. Sem servidor próprio nem custo de hospedagem.
